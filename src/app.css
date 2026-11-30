@@ -1,0 +1,116 @@
+/* =====================================================================
+   app.css — styles shared by the WHOLE app
+   =====================================================================
+
+   IMPORTANT: no colors are written directly in this file (or anywhere else).
+   Every color is a CSS variable like `var(--color-accent)`.
+
+   Those variables get their real values from the active theme preset.
+   See src/lib/theme/ — the code there writes the variables onto the page
+   whenever you switch themes or edit a custom color.
+
+   The values below are only a fallback for the split second before the
+   saved theme loads. They match the built-in Dark preset.
+*/
+:root {
+  --color-background: #0b0b0c;
+  --color-surface: #141416;
+  --color-surface-hover: #1f1f22;
+  --color-border: #2b2b30;
+  --color-text: #ececee;
+  --color-text-muted: #8b8b93;
+  --color-accent: #c8102e;
+  --color-accent-hover: #e0263f;
+  --color-on-accent: #ffffff;
+
+  /* Non-color design values (spacing/rounding) live here too. */
+  --radius: 8px;
+  --sidebar-width: 220px;
+
+  font-family: "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-background);
+
+  /* Makes text a little crisper. */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Remove the browser's default margins so our layout fills the window. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden; /* each page scrolls on its own, not the whole window */
+}
+
+/* While dragging songs or sounds, show the "grabbing hand" cursor everywhere.
+   (src/lib/library/libraryDrag.svelte.ts adds the "dragging" class to <body>.) */
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+}
+
+/* Shared heading style for the top of every page. */
+.page-title {
+  margin: 0 0 4px;
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.page-subtitle {
+  margin: 0 0 28px;
+  color: var(--color-text-muted);
+}
+
+/* Shared button look. Add class="primary" for the accent-colored version. */
+button {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+button:hover {
+  border-color: var(--color-accent);
+}
+button.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+button.primary:hover {
+  background: var(--color-accent-hover);
+}
+
+/* Shared slider look (seek bar, volume, and later the EQ sliders).
+   accent-color tints the browser's built-in slider with our theme. */
+input[type="range"] {
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+input[type="range"]:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Shared text-box look. */
+input[type="text"] {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+}
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}

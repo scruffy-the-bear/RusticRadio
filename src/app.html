@@ -1,0 +1,20 @@
+<!doctype html>
+<!--
+  The single HTML page that the whole app lives inside.
+  SvelteKit swaps the content of the "sveltekit.body" placeholder below as
+  you move between pages, so you never edit this file for normal page work.
+  (Don't write the placeholder with its % signs in a comment; SvelteKit
+  would fill in the comment instead!)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rustic Radio</title>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
