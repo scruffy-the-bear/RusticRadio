@@ -32,14 +32,14 @@
   <header>
     <h2>Song history</h2>
     <!-- visibility (not {#if}) so the heading never shifts -->
-    <button class="link" style:visibility={radio.history.length ? "visible" : "hidden"} onclick={() => radio.clearHistory()}>
+    <button class="link flat" style:visibility={radio.history.length ? "visible" : "hidden"} onclick={() => radio.clearHistory()}>
       Clear
     </button>
   </header>
 
-  <div class="list">
+  <div class="list ui-panel">
     {#each radio.history as song (song.id)}
-      <div class="row" role="listitem" oncontextmenu={(e) => songMenu(e, song)} title="Right-click for options">
+      <div class="row ui-row" role="listitem" oncontextmenu={(e) => songMenu(e, song)} title="Right-click for options">
         <div class="art">{#if song.artworkUrl}<img src={song.artworkUrl} alt="" loading="lazy" />{/if}</div>
         <div class="text">
           <div class="title">{song.title}</div>

@@ -28,6 +28,7 @@ Windows and Linux.
 | 4 | Equalizer: 10 bands + effects, presets, waveform visual | ✅ done |
 | 5 | Sound Effects: grid library (own sfx.db) + drag out into DaVinci etc. | ✅ done |
 | 6 | SFX Editor: drop in one file, EQ + effects + editable presets, export WAV | ✅ done |
+| – | Themes ("skins"): Default, Early Web, Y2K, Frutiger Aero | ✅ done |
 
 `reference-radio/` (if present) is the owner's earlier **Python** radio app,
 kept as a reference to port ideas from. It's not part of the build. Don't run it
@@ -39,8 +40,18 @@ or copy secrets out of it.
 src/                              Svelte UI
   app.css                         global styles; ALL colors are var(--color-*)
   lib/
-    theme/                        theme presets (colorTokens, builtInPresets,
-                                  applyTheme, themeManager.svelte.ts)
+    theme/                        themeManager.svelte.ts (which skin + which color
+                                  preset, saved to disk), applyTheme, colorTokens,
+                                  builtInPresets (Light/Dark, Default skin only)
+      skins/                      one folder per theme; skins.ts lists them (start
+                                  reading there!). shared.css, animate.ts,
+                                  shaderCanvas.ts are shared helpers
+        geocities/                geocities.css, Scene (banner, marquee, badges),
+                                  gifs/ (generated; gifs/still/ = frozen copies)
+        y2k/                      y2k.css, Scene, globe.ts, liquidChrome.ts (shader),
+                                  Splash (the "Flash" intro), fonts/ (generated)
+        aero/                     aero.css, Scene, landscape.ts (shader: sky, hills,
+                                  grass), ClockGadget, icons/ (generated)
     player/player.svelte.ts       the ONE shared audio player (PlayerItem queue)
     equalizer/                    eqSettings (EqSettings type, built-in presets,
                                   slider lists), effectChain (THE Web Audio
@@ -82,8 +93,11 @@ src/                              Svelte UI
     sfx-editor/                   EditorWaveform (before/after picture)
     radio/                        radio.svelte.ts = page state & logic;
                                   NowPlayingCard, StationList, SongHistory
-    settings/                     ThemeSection, StartupSection
+    settings/                     ThemeSection, SkinPreview (theme card pictures),
+                                  StartupSection
     equalizer/                    Waveform (live analyser picture)
+scripts/retro-art/                Node scripts that DRAW the themes' GIFs, fonts
+                                  and icons (make-gifs, make-fonts, make-aero-icons)
 src-tauri/src/                    Rust backend
   lib.rs                          plugins, DB setup, command registration
   database.rs                     SQLite schema + versioned migrations
@@ -113,7 +127,15 @@ src-tauri/src/                    Rust backend
   Structs use `#[serde(rename_all = "camelCase")]` and are mirrored as TS
   interfaces.
 - **Colors:** never hard-code them. Use `var(--color-…)`. Tokens are listed in
-  `src/lib/theme/colorTokens.ts`.
+  `src/lib/theme/colorTokens.ts`. (Only the skins' own files may.)
+- **Every new piece of UI must work in all four themes.** Give it the shared hook
+  classes (`ui-panel`, `ui-row`, `ui-chip`, `ui-switch`, `ui-menu` … the full list
+  is in `skins/skins.ts`) and it gets most of the looks for free. A `<button>`
+  that's only an icon or text needs the class `flat`, or the skins turn it into
+  a chunky button. Sliders need `style:--fill="{percent}%"`. Hook classes are
+  never styled outside `skins/`, so Default isn't affected by them.
+- **Theme art is drawn in code** (CSS, SVG, canvas, shaders, the scripts in
+  `scripts/retro-art/`). No Blender, no downloaded images or fonts.
 - **Layout must not jump under the mouse.** Reserve space, or use
   `visibility: hidden`, instead of inserting elements above lists.
 - **Right-click:** anything with useful actions gets `showContextMenu(e, items)`.
@@ -151,11 +173,30 @@ document.querySelector('a[href="/music"]').click(); // client-side nav keeps the
 Notes:
 - The dialog plugin's `confirm()` goes through `plugin:dialog|message`, and the
   mock should return the OK button's label.
+- To switch theme from the console, click a card on the Settings page:
+  `document.querySelectorAll('.skin-card')[3].click()`.
+- The preview pane only draws when needed, so half-finished fades and low fps
+  there don't mean anything.
 - Screenshots are scaled down from the real window, so click real elements via
   JS (`getBoundingClientRect`) rather than screenshot coordinates.
 
 ## Gotchas we've hit
 
+- **How skins win over component styles:** every rule is inside
+  `#app[data-skin="…"] { … }`, and `id="app"` sits on `<html>`. An #id beats any
+  number of classes, so no `!important` needed. Component class names like `.page`
+  and `.player-bar` are therefore also used by the skins: renaming one means
+  updating the skins, and reusing one for something else (like a preview) makes
+  it pick up theme styles.
+- **"Moving decorations" off** (`data-motion="off"`, also when Windows is set to
+  show fewer animations) must stop EVERYTHING: CSS animations, canvases (`animate()` does it),
+  GIFs (swap to `gifs/still/`), the marquee and the Y2K intro.
+- **Never put `backdrop-filter`, `filter` or `transform` on `.page` or anything
+  around it** in a skin: `position: fixed` things inside (the drag label, the
+  Folders menu's click-away layer) would be measured from the page instead of
+  the window. That's why Aero's page glass is a separate `.aero-pane` behind it.
+- **Only 3 blurred panes in Aero** (menu, page, player) + pop-ups.
+  `backdrop-filter` is expensive, don't add it to things inside a page.
 - **Never write the placeholder `%sveltekit.body%` in an `app.html` comment.**
   SvelteKit fills in the first occurrence.
 - **Tauri versions must match:** npm `@tauri-apps/api` and the Rust `tauri`
@@ -247,6 +288,7 @@ the next build just takes longer. The libraries store file paths only.
 `%APPDATA%\com.rusticradio.app\` (Linux: `~/.local/share/com.rusticradio.app/`):
 - `library.db`: music library + radio stations/history (SQLite)
 - `sfx.db`: sound-effects library (SQLite, same tables as the music part)
-- `settings.json`: theme presets etc. (tauri-plugin-store)
+- `settings.json`: theme, color presets, moving decorations on/off, and how many
+  times the app was opened (the Early Web visitor counter) (tauri-plugin-store)
 - `equalizer.json`: EQ on/off, current knobs, custom presets
 - `sfx-editor.json`: SFX Editor current knobs, custom/edited presets

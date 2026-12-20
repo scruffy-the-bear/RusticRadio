@@ -131,7 +131,7 @@
   }
 </script>
 
-<aside class="panel" class:dropping oncontextmenu={openPanelMenu}>
+<aside class="panel ui-panel tag-panel" class:dropping oncontextmenu={openPanelMenu}>
   <!-- Top strip: "Clear filters", or the new-category name box. -->
   <div class="top">
     {#if editing?.kind === "new-category"}
@@ -147,7 +147,7 @@
       <!-- Always there, just invisible when there's nothing to clear. If it
            popped in and out instead, the whole list would jump under your mouse. -->
       <button
-        class="clear"
+        class="clear flat"
         style:visibility={lib.activeTagIds.size > 0 || lib.search ? "visible" : "hidden"}
         onclick={() => lib.clearFilters()}
       >
@@ -159,7 +159,7 @@
   <!-- ♥ Favorites: one row that works like a tag (filter + drop target). -->
   {#if lib.favoriteTagId !== null}
     <button
-      class="favorites"
+      class="favorites flat"
       data-tag-id={lib.favoriteTagId}
       class:active={lib.activeTagIds.has(lib.favoriteTagId)}
       class:drop-target={drag.hoverTagId === lib.favoriteTagId}
@@ -185,7 +185,7 @@
           oncancel={() => (editing = null)}
         />
       {:else}
-        <button class="category" onclick={() => toggleCategory(category.id)}>
+        <button class="category flat" onclick={() => toggleCategory(category.id)}>
           <!-- ▸ when folded, ▾ when open -->
           <span class="arrow">{collapsed.has(category.id) ? "▸" : "▾"}</span>
           {category.name}
@@ -210,7 +210,7 @@
             </div>
           {:else}
             <button
-              class="tag"
+              class="tag flat"
               data-tag-id={tag.id}
               class:active={lib.activeTagIds.has(tag.id)}
               class:drop-target={drag.hoverTagId === tag.id}
@@ -286,12 +286,12 @@
   }
 
   /* ---- Favorites ---- */
-  .favorites {
+  .panel .favorites {
     font-weight: 600;
     margin-bottom: 6px;
-    border-left: 3px solid transparent !important;
+    border-left: 3px solid transparent;
   }
-  .favorites:hover {
+  .panel .favorites:hover {
     background: var(--color-surface-hover);
   }
   .heart {
@@ -314,22 +314,23 @@
   }
 
   /* ---- Tags ---- */
-  .tag {
+  .panel .tag {
     font-size: 0.9rem;
-    padding-left: 22px !important;
-    border-left: 3px solid transparent !important;
+    padding-left: 22px;
+    border-left: 3px solid transparent;
   }
-  .tag:hover {
+  .panel .tag:hover {
     background: var(--color-surface-hover);
   }
-  .tag.active,
-  .favorites.active {
+  .panel .tag.active,
+  .panel .favorites.active {
     background: var(--color-surface-hover);
-    border-left-color: var(--color-accent) !important;
+    border-left-color: var(--color-accent);
     color: var(--color-text);
     font-weight: 600;
   }
-  /* The tag under the mouse while dragging. */
+  /* The tag under the mouse while dragging. (!important: this must stay
+     obvious in every theme, whatever a theme does to the tags.) */
   .drop-target {
     background: var(--color-accent) !important;
     color: var(--color-on-accent) !important;

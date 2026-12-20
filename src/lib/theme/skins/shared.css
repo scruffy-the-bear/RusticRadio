@@ -1,0 +1,50 @@
+/* =====================================================================
+   shared.css — small fixes every skin needs (all except Default)
+   =====================================================================
+
+   The skins have thicker borders and bigger headers than Default, so in a
+   small window they need to be a bit more careful with space. The rules here
+   make sure the list of songs always keeps enough room.
+*/
+#app:not([data-skin="default"]) {
+  /* The bar above the list ("3 selected · Select all · Clear"): always one
+     line. If it doesn't fit, the explanation gets cut off with "…" */
+  .selection-bar .row > * {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .selection-bar .row > .hint {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* A narrow window: less space for the tag panel, more for the list */
+  @media (max-width: 1000px) {
+    .page .body {
+      grid-template-columns: 172px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .selection-bar .row {
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+    .selection-bar .spacer {
+      flex: 1 1 0;
+    }
+    .page .search {
+      width: 190px;
+    }
+  }
+  /* A short window: tuck things closer together */
+  @media (max-height: 640px) {
+    .page {
+      padding-block: 10px;
+    }
+    .music-page,
+    .sfx-page {
+      gap: 10px;
+    }
+  }
+}

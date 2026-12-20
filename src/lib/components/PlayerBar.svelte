@@ -7,6 +7,9 @@
   For live radio (item.live) there's nothing to seek or skip, so the seek
   bar becomes a "LIVE" sign and Previous/Next turn into a Stop button.
 
+  `--fill` on the sliders = how far along they are, as a percentage. The
+  themes in src/lib/theme/skins/ use it to color the part that's filled in.
+
   Shuffle and Loop sit on either side of the buttons. They only show for
   music (item.playlist); otherwise they're invisible but still take up
   their space, so the Play button never shifts.
@@ -37,7 +40,7 @@
       {@const fav = player.current.favorite}
       {@const on = fav.isOn()}
       <button
-        class="heart"
+        class="heart flat"
         class:on
         onclick={() => fav.toggle()}
         aria-label={on ? "Remove from favorites" : "Add to favorites"}
@@ -53,7 +56,7 @@
   <div class="center">
     <div class="buttons">
       <button
-        class="icon toggle"
+        class="icon toggle flat"
         class:on={player.shuffle}
         class:hidden={!player.playlistMode}
         onclick={() => player.toggleShuffle()}
@@ -65,27 +68,27 @@
       </button>
       {#if live}
         <!-- Same width as the Previous button, so the Play button doesn't move -->
-        <button class="icon" onclick={() => player.stop()} aria-label="Stop" title="Stop">
+        <button class="icon skip flat" onclick={() => player.stop()} aria-label="Stop" title="Stop">
           <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg>
         </button>
       {:else}
-      <button class="icon" onclick={() => player.previous()} disabled={!player.current} aria-label="Previous">
+      <button class="icon skip flat" onclick={() => player.previous()} disabled={!player.current} aria-label="Previous">
         <!-- Small inline SVG icons: no image files needed, and they take the text color. -->
         <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
       </button>
       {/if}
-      <button class="icon play" onclick={() => player.toggle()} disabled={!player.current} aria-label={player.playing ? "Pause" : "Play"}>
+      <button class="icon play flat" onclick={() => player.toggle()} disabled={!player.current} aria-label={player.playing ? "Pause" : "Play"}>
         {#if player.playing}
           <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
         {:else}
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
         {/if}
       </button>
-      <button class="icon" onclick={() => player.next()} disabled={!player.current || live} aria-label="Next">
+      <button class="icon skip flat" onclick={() => player.next()} disabled={!player.current || live} aria-label="Next">
         <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
       </button>
       <button
-        class="icon toggle"
+        class="icon toggle flat"
         class:on={player.loop !== "off"}
         class:hidden={!player.playlistMode}
         onclick={() => player.cycleLoop()}
@@ -117,6 +120,7 @@
         step="0.1"
         value={player.currentTime}
         disabled={!player.duration}
+        style:--fill="{player.duration ? (player.currentTime / player.duration) * 100 : 0}%"
         oninput={(e) => player.seek(Number(e.currentTarget.value))}
         aria-label="Seek"
       />
@@ -134,6 +138,7 @@
       max="1"
       step="0.01"
       value={player.volume}
+      style:--fill="{player.volume * 100}%"
       oninput={(e) => player.setVolume(Number(e.currentTarget.value))}
       aria-label="Volume"
     />

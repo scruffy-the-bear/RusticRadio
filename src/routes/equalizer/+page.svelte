@@ -39,12 +39,12 @@
     <!-- A big on/off switch. It's a checkbox underneath, styled to look like a switch. -->
     <label class="switch" title="Turn all effects on or off">
       <input type="checkbox" checked={equalizer.enabled} onchange={(e) => equalizer.setEnabled(e.currentTarget.checked)} />
-      <span class="track"><span class="knob"></span></span>
+      <span class="track ui-switch"><span class="knob"></span></span>
       <span class="switch-label">{equalizer.enabled ? "On" : "Off"}</span>
     </label>
   </header>
 
-  <section class="visual">
+  <section class="visual ui-panel ui-screen">
     <Waveform />
     <div class="caption">
       {#if !player.current}
@@ -62,11 +62,11 @@
   <PresetList bank={equalizer.presets} />
 
   <div class="panels" class:off={!equalizer.enabled}>
-    <section class="panel">
+    <section class="panel ui-panel">
       <h2>Bass &amp; treble</h2>
       <BandSliders bands={equalizer.settings.bands} onchange={(i, gain) => equalizer.setBand(i, gain)} />
     </section>
-    <section class="panel">
+    <section class="panel ui-panel">
       <h2>Effects</h2>
       <EffectSliders
         controls={EFFECT_CONTROLS}

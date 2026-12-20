@@ -82,7 +82,7 @@ This can't be undone.`;
         </div>
       {:else}
         <button
-          class="preset"
+          class="preset ui-pill"
           class:active={preset.id === bank.activeId}
           class:custom={!preset.builtIn}
           onclick={() => bank.select(preset.id)}
@@ -129,7 +129,7 @@ This can't be undone.`;
       {/if}
       <button onclick={() => bank.revert()} disabled={!bank.modified}>Undo changes</button>
       {#if bank.hidden.length}
-        <button class="link" onclick={() => bank.restoreDeleted()}>Restore deleted presets ({bank.hidden.length})</button>
+        <button class="link flat" onclick={() => bank.restoreDeleted()}>Restore deleted presets ({bank.hidden.length})</button>
       {/if}
     {/if}
   </div>

@@ -35,7 +35,7 @@
     <!-- An invisible full-screen layer: clicking anywhere outside closes the menu. -->
     <div class="backdrop" onclick={() => (open = false)} role="presentation"></div>
 
-    <div class="menu">
+    <div class="menu ui-menu">
       {#each lib.folders as folder (folder.id)}
         <div class="folder" role="listitem" oncontextmenu={(e) => openFolderMenu(e, folder)}>
           <span class="path" title={folder.path}>{folder.path}</span>

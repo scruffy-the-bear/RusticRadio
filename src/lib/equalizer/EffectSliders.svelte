@@ -62,6 +62,7 @@
         max={STEPS}
         step="1"
         value={toSlider(c, value)}
+        style:--fill="{(toSlider(c, value) / STEPS) * 100}%"
         oninput={(e) => onchange(c.key, fromSlider(c, Number(e.currentTarget.value)))}
         ondblclick={() => onchange(c.key, neutral[c.key])}
       />

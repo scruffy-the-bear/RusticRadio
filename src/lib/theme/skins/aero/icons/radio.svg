@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="body" cx="0.5" cy="0.92" r="0.95">
+      <stop offset="0" stop-color="#fff3a0"/><stop offset="0.42" stop-color="#ff9a1a"/><stop offset="1" stop-color="#b34700"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.96"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop offset="0.3" stop-color="#00213d" stop-opacity="0.5"/><stop offset="1" stop-color="#00213d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="32" cy="59" rx="25" ry="4.500" fill="url(#shadow)"/>
+  <circle cx="32" cy="31" r="28" fill="url(#body)" stroke="#b34700" stroke-width="1.200"/>
+  <circle cx="32" cy="31" r="26.600" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.200"/>
+  <g transform="translate(0 1.500)" fill="#b34700" stroke="#b34700" opacity="0.65"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.200"><path d="M32 30v20M25.500 50h13"/><path d="M24.500 22.500a10.500 10.500 0 0 0 0 15M39.500 22.500a10.500 10.500 0 0 1 0 15M18.500 17.500a18 18 0 0 0 0 25M45.500 17.500a18 18 0 0 1 0 25"/></g><circle cx="32" cy="30" r="4.200" stroke="none"/></g>
+  <g fill="#fff" stroke="#fff"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.200"><path d="M32 30v20M25.500 50h13"/><path d="M24.500 22.500a10.500 10.500 0 0 0 0 15M39.500 22.500a10.500 10.500 0 0 1 0 15M18.500 17.500a18 18 0 0 0 0 25M45.500 17.500a18 18 0 0 1 0 25"/></g><circle cx="32" cy="30" r="4.200" stroke="none"/></g>
+  <path d="M32 5.200c-13.500 0-24 9.600-24.600 22.300C14.500 32.600 22.500 30.500 32 28.800s17.500-2.400 24.600-1.300C56 14.800 45.500 5.200 32 5.200z" fill="url(#shine)"/>
+</svg>

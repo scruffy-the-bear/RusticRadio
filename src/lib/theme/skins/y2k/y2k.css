@@ -1,0 +1,855 @@
+/* =====================================================================
+   y2k.css — the "Y2K" skin (2000–2004)
+   =====================================================================
+
+   Chrome, neon and Flash. The menu moves to the TOP as a row of glowing
+   pods, the player becomes a metal console, and a wireframe globe spins
+   behind it all.
+
+   HOW IT'S WRITTEN
+   Everything sits inside  #app[data-skin="y2k"] { ... }  so it only works
+   while this skin is on. (Rules inside the brackets are "nested": `.page { }`
+   in there means "a .page inside the skinned app", and `&` means "the thing
+   we're inside of".)
+
+   THE CHROME TRICK: --y2-chrome is one gradient that goes
+   white → grey → suddenly dark → light again. That sudden jump in the middle
+   looks like a horizon reflected in shiny metal.
+*/
+
+/* Both fonts are ours, made by scripts/retro-art/make-fonts.mjs. */
+@font-face {
+  font-family: "Rustic Future";
+  src: url("./fonts/RusticFuture.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Rustic Pixel";
+  src: url("./fonts/RusticPixel.ttf") format("truetype");
+}
+
+#app[data-skin="y2k"] {
+  --radius: 4px;
+  --y2-lime: #b6ff1f;
+  --y2-cyan: #25e6ff;
+  --y2-orange: #ff8a1f;
+  --y2-chrome: linear-gradient(180deg, #ffffff 0%, #c6d3de 20%, #8a9bab 46%, #43525f 50%, #6d8093 66%, #c5d3de 90%, #f4f9fd 100%);
+  --y2-chrome-dark: linear-gradient(180deg, #93a6b8 0%, #4c5e70 24%, #2a3846 49%, #121b25 51%, #24323f 78%, #5d7183 100%);
+  /* a softer version for writing, so the dark band doesn't look like a strikethrough */
+  --y2-chrome-text: linear-gradient(180deg, #ffffff 24%, #cfdde8 44%, #7f95a8 53%, #b9cad8 64%, #ffffff 84%);
+  --y2-future: "Rustic Future", "Bahnschrift", Verdana, sans-serif;
+  --y2-pixel: "Rustic Pixel", "Lucida Console", monospace;
+
+  font-family: Verdana, "DejaVu Sans", Geneva, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+
+  /* ------------------------------------------------ layout: menu on top
+       ┌───────────────────────────────┐
+       │ RUSTIC RADIO  01 02 03 04 05  │
+       ├───────────────────────────────┤
+       │ page                          │
+       ├──────────────╭───╮────────────┤
+       │ [LCD]        │ ▶ │       ◢vol │
+       └──────────────╰───╯────────────┘ */
+  .app {
+    position: relative;
+    isolation: isolate; /* keeps the scenery's z-index: -1 inside the app */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    /* dark blue, with a fine grid of dots */
+    background:
+      radial-gradient(circle at 1px 1px, rgb(80 190 255 / 0.2) 1px, transparent 1.5px) 0 0 / 14px 14px,
+      radial-gradient(ellipse at 72% 60%, #0d3a63 0%, transparent 60%),
+      linear-gradient(180deg, #02060d, #071527 55%, #030912);
+  }
+  .sidebar { grid-area: 1 / 1; }
+  .page { grid-area: 2 / 1; }
+  .player-bar { grid-area: 3 / 1; }
+
+  /* ------------------------------------------------ scenery */
+  .y2-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .y2-globe {
+    position: absolute;
+    right: -90px;
+    bottom: 0;
+    width: min(94vh, 820px);
+    height: min(94vh, 820px);
+    opacity: 0.75;
+  }
+  .y2-swoosh {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .y2-readout {
+    position: absolute;
+    top: 13px;
+    right: 152px;
+    z-index: 1;
+    color: #6fb0d8;
+    font: 8px/1.5 var(--y2-pixel);
+    white-space: pre;
+  }
+  @media (max-width: 1180px) {
+    .y2-readout { display: none; }
+  }
+  /* The liquid chrome drips out from behind the right end of the header. */
+  .y2-blob {
+    position: absolute;
+    top: -22px;
+    right: -30px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.65));
+  }
+  @media (max-width: 1090px) {
+    .y2-blob { display: none; }
+  }
+
+  /* ------------------------------------------------ the header */
+  .sidebar {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    height: 70px;
+    padding: 0 14px 8px 0;
+    border: none;
+    background: linear-gradient(180deg, #10263c, #071321 60%, #0b1c2e);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.6);
+    counter-reset: pod; /* for the little 01, 02, 03 ... */
+
+    /* a strip of chrome along the bottom, with a neon line under it */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 7px;
+      background: var(--y2-chrome);
+      box-shadow: 0 1px 0 var(--y2-cyan), 0 2px 10px var(--y2-cyan);
+    }
+  }
+  /* The name sits on a metal plate with a big sweeping corner. */
+  .brand {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    margin: 0 18px -8px 0;
+    padding: 0 46px 4px 18px;
+    border-radius: 0 0 64px 0;
+    background: var(--y2-chrome);
+    box-shadow: 3px 3px 0 #0a1a2a, 5px 5px 0 var(--y2-lime), 8px 8px 16px rgb(0 0 0 / 0.7);
+    color: #0a1c2d;
+    font: 15px/1 var(--y2-future);
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.75);
+  }
+  .brand-dot {
+    width: 13px;
+    height: 13px;
+    background: radial-gradient(circle at 35% 30%, #f4ffd6, var(--y2-lime) 40%, #4b7a00);
+    box-shadow: 0 0 0 2px #22384c, 0 0 12px var(--y2-lime);
+  }
+  .section-heading,
+  .sidebar .spacer {
+    display: none;
+  }
+
+  .nav-link {
+    position: relative;
+    padding: 9px 13px 8px;
+    border: 1px solid #35627f;
+    border-radius: 4px 14px 4px 14px;
+    background: linear-gradient(180deg, #2b4a66 0%, #14293d 48%, #081421 52%, #12293e 100%);
+    box-shadow: inset 0 1px 0 rgb(190 235 255 / 0.5);
+    color: #bfe4f8;
+    font: 10.5px/1.2 var(--y2-future);
+    white-space: nowrap;
+    counter-increment: pod;
+
+    &::before {
+      content: "0" counter(pod);
+      margin-right: 6px;
+      color: var(--y2-cyan);
+      font: 8px/1 var(--y2-pixel);
+    }
+    &:hover {
+      border-color: var(--y2-cyan);
+      background: linear-gradient(180deg, #3d6d92 0%, #1b3d59 48%, #0a1d2e 52%, #1a4261 100%);
+      box-shadow: inset 0 1px 0 rgb(220 245 255 / 0.7), 0 0 14px rgb(37 230 255 / 0.55);
+      color: #ffffff;
+    }
+    &.active {
+      border-color: #e6ffac;
+      background: linear-gradient(180deg, #f0ffc9 0%, #c8ff4d 46%, #8fd400 52%, #b6ff1f 100%);
+      box-shadow: inset 0 1px 0 #ffffff, 0 0 18px rgb(182 255 31 / 0.65);
+      color: #142400;
+
+      &::before { color: #3c6300; }
+    }
+  }
+  @media (max-width: 960px) {
+    .brand { margin-right: 10px; padding-right: 30px; font-size: 12px; }
+    .nav-link { padding: 9px 8px 8px; font-size: 9.5px; }
+    .nav-link::before { display: none; }
+  }
+
+  /* ------------------------------------------------ the page */
+  .page {
+    padding: 22px 30px 18px;
+    background: none;
+  }
+  /* Centered, because the page is extra wide without a side menu */
+  .page > * {
+    margin-inline: auto;
+  }
+  .page-title {
+    width: fit-content;
+    margin: 0 0 4px;
+    padding-right: 4px;
+    background: var(--y2-chrome-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font: 27px/1.25 var(--y2-future);
+    letter-spacing: 0;
+    filter: drop-shadow(0 2px 0 #02070d) drop-shadow(0 0 9px rgb(37 230 255 / 0.65));
+  }
+  /* Settings isn't wrapped in a box like the other pages, so line it up by hand. */
+  .page:has(> .sections) > *,
+  .page:has(> .sections) > .page-title {
+    width: min(100%, 900px);
+    max-width: none;
+    margin-inline: auto;
+  }
+  .page .subtitle,
+  .page .count,
+  .page-subtitle {
+    font-size: 12px;
+  }
+
+  /* ------------------------------------------------ boxes: dark glass, neon edges */
+  .ui-panel {
+    position: relative;
+    border: 1px solid #2f6f9b;
+    border-radius: 4px 22px 4px 22px; /* two sharp corners, two round: very 2002 */
+    background:
+      linear-gradient(var(--y2-lime), var(--y2-lime)) 14px 0 / 52px 2px no-repeat,
+      linear-gradient(90deg, var(--y2-cyan), transparent) 70px 0 / 120px 1px no-repeat,
+      linear-gradient(165deg, rgb(30 66 99 / 0.84) 0%, rgb(11 26 43 / 0.84) 38%, rgb(5 13 24 / 0.88) 100%);
+    box-shadow: inset 0 0 34px rgb(0 150 255 / 0.14), 0 0 0 3px rgb(3 10 19 / 0.65), 0 0 0 4px rgb(70 140 185 / 0.35), 0 12px 26px rgb(0 0 0 / 0.5);
+  }
+  .ui-panel h2,
+  .page .column > header h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #d9f6ff;
+    font: 14px/1.4 var(--y2-future);
+
+    &::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      background: var(--y2-lime);
+      box-shadow: 0 0 9px var(--y2-lime);
+      transform: rotate(45deg) scale(0.8);
+    }
+  }
+  .onair-card h2 {
+    display: block;
+    color: #ffffff;
+    font-size: 21px;
+    text-shadow: 0 0 14px rgb(37 230 255 / 0.7);
+
+    &::before { display: none; }
+  }
+  .selection-bar:not(.idle) {
+    border-color: var(--y2-lime);
+  }
+
+  /* ------------------------------------------------ buttons */
+  button:not(.flat) {
+    border: 1px solid #4c86ab;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #41657f 0%, #1d3a52 47%, #0b1b2b 53%, #1a3a54 100%);
+    box-shadow: inset 0 1px 0 rgb(210 240 255 / 0.6), 0 2px 6px rgb(0 0 0 / 0.5);
+    color: #dff5ff;
+    font: 10.5px/1.5 var(--y2-future);
+    transition: box-shadow 0.15s, border-color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: var(--y2-cyan);
+      box-shadow: inset 0 1px 0 rgb(230 250 255 / 0.8), 0 0 16px rgb(37 230 255 / 0.6);
+    }
+    &:active:not(:disabled) {
+      filter: brightness(0.8);
+    }
+    &.primary {
+      border-color: #efffc4;
+      background: linear-gradient(180deg, #f2ffd2 0%, #c9ff55 46%, #86c900 53%, #b6ff1f 100%);
+      color: #142400;
+    }
+    &.primary:hover:not(:disabled) {
+      box-shadow: inset 0 1px 0 #ffffff, 0 0 20px rgb(182 255 31 / 0.75);
+    }
+    &:disabled {
+      opacity: 0.42;
+    }
+  }
+  button:focus-visible {
+    outline: 2px solid var(--y2-cyan);
+    outline-offset: 2px;
+  }
+  .link {
+    color: var(--y2-cyan);
+    text-decoration: none;
+    font-size: 12px;
+
+    &:hover { color: var(--y2-lime); text-shadow: 0 0 10px var(--y2-lime); }
+  }
+  .ui-orb {
+    border: 1px solid #9ab9ce;
+    background: radial-gradient(circle at 35% 25%, #ffffff, #a9bccb 30%, #4d6172 62%, #16222e);
+    color: #061019;
+
+    &:hover,
+    &.on {
+      border-color: #efffc4;
+      background: radial-gradient(circle at 35% 25%, #ffffff, #d8ff85 30%, #95dc00 62%, #3b5c00);
+      box-shadow: 0 0 14px var(--y2-lime);
+      color: #142400;
+    }
+  }
+  button.ui-pill {
+    padding: 7px 15px 6px;
+    border-style: solid;
+    border-radius: 3px 13px 3px 13px;
+
+    &.custom { border-color: var(--y2-orange); }
+    &.active,
+    &.active:hover:not(:disabled) {
+      border-color: #efffc4;
+      background: linear-gradient(180deg, #f2ffd2 0%, #c9ff55 46%, #86c900 53%, #b6ff1f 100%);
+      box-shadow: inset 0 1px 0 #ffffff, 0 0 18px rgb(182 255 31 / 0.6);
+      color: #142400;
+    }
+  }
+  .ui-segments {
+    border-color: #4c86ab;
+    border-radius: 999px;
+
+    button { font: 10px/1.6 var(--y2-future); color: #9cc7e0; }
+    button.on { background: var(--y2-cyan); color: #02212b; }
+  }
+
+  /* ------------------------------------------------ text boxes & ticks */
+  input[type="text"] {
+    border: 1px solid #3a7299;
+    border-radius: 3px 13px 3px 13px;
+    background: #03101c;
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.9), 0 1px 0 rgb(150 210 245 / 0.25);
+    color: #c9ff5e;
+    font-size: 12.5px;
+
+    &::placeholder { color: #6590ad; }
+    &:focus { border-color: var(--y2-cyan); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.9), 0 0 12px rgb(37 230 255 / 0.6); }
+  }
+
+  /* ------------------------------------------------ sliders: a glowing groove + a chrome bead */
+  input[type="range"] {
+    appearance: none;
+    height: 18px;
+    background: transparent;
+
+    &::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 3px;
+      background:
+        linear-gradient(90deg, #0090c9, var(--y2-cyan)) 0 0 / var(--fill, 0%) 100% no-repeat,
+        #02080f;
+      box-shadow: 0 0 0 1px #35627f, inset 0 1px 3px #000000;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5.5px;
+      border: 1px solid #0a1826;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, var(--y2-lime) 0 20%, transparent 24%), var(--y2-chrome);
+      box-shadow: 0 0 9px rgb(37 230 255 / 0.8);
+    }
+  }
+  /* The up/down EQ sliders, like faders on a mixing desk */
+  .ui-bands input[type="range"] {
+    width: 28px;
+    height: 190px;
+
+    &::-webkit-slider-runnable-track {
+      width: 5px;
+      height: 100%;
+      margin: 0 auto;
+      background:
+        linear-gradient(0deg, #0090c9, var(--y2-cyan) 60%, var(--y2-lime)) 0 100% / 100% var(--fill, 50%) no-repeat,
+        #02080f;
+    }
+    &::-webkit-slider-thumb {
+      width: 26px;
+      height: 13px;
+      margin: 0 0 0 -10.5px;
+      border-radius: 3px;
+      background: linear-gradient(var(--y2-lime), var(--y2-lime)) center / 100% 2px no-repeat, var(--y2-chrome);
+    }
+  }
+
+  /* ------------------------------------------------ on/off switches */
+  .ui-switch {
+    border-color: #4c86ab;
+    background: linear-gradient(180deg, #010408, #10283d);
+    box-shadow: inset 0 2px 6px #000000;
+
+    .knob {
+      background: radial-gradient(circle at 35% 25%, #ffffff, #a9bccb 35%, #4d6172 70%, #16222e);
+    }
+  }
+  .ui-switch.on,
+  .switch input:checked + .ui-switch {
+    border-color: #e6ffac;
+    background: linear-gradient(180deg, #548000, #a8f000);
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.5), 0 0 16px rgb(182 255 31 / 0.6);
+
+    .knob { background: radial-gradient(circle at 35% 25%, #ffffff, #c2d2de 35%, #61788b 70%, #1a2936); }
+  }
+  .switch-label {
+    font: 13px/1 var(--y2-future);
+  }
+
+  /* ------------------------------------------------ tags */
+  .ui-chip {
+    border: 1px solid #2c88ab;
+    border-radius: 3px;
+    background: rgb(0 60 90 / 0.5);
+    color: #8fe9ff;
+  }
+  .tag-panel {
+    .category { color: var(--y2-cyan); font: 10.5px/1.6 var(--y2-future); letter-spacing: 0; }
+    .tag,
+    .favorites { border-radius: 2px 10px 2px 10px; font-size: 12.5px; }
+    .tag:hover,
+    .favorites:hover { background: linear-gradient(90deg, rgb(37 230 255 / 0.3), transparent); }
+    .tag.active,
+    .favorites.active {
+      background: linear-gradient(90deg, rgb(182 255 31 / 0.42), rgb(182 255 31 / 0.06));
+      color: #f2ffd2;
+    }
+    .n { color: #8fb9d4; font: 8px/1 var(--y2-pixel); }
+  }
+
+  /* ------------------------------------------------ lists */
+  .ui-row {
+    border-color: rgb(80 160 210 / 0.22);
+  }
+  .track-list {
+    .row { height: 32px; font-size: 12px; }
+    .row:nth-child(odd):not(.head) { background: rgb(50 130 185 / 0.09); }
+    .row.head {
+      background: linear-gradient(180deg, #27475f, #10263a 48%, #071522 52%, #12304a);
+      color: #a9e6ff;
+      font: 10px/1 var(--y2-future);
+      letter-spacing: 0;
+    }
+    .row:not(.head):hover { background: linear-gradient(90deg, rgb(37 230 255 / 0.28), rgb(37 230 255 / 0.04)); }
+    .row.selected,
+    .row.selected:hover {
+      background: linear-gradient(90deg, rgb(182 255 31 / 0.36), rgb(182 255 31 / 0.05));
+      box-shadow: inset 3px 0 0 var(--y2-lime);
+    }
+  }
+  .row.playing .title {
+    text-shadow: 0 0 12px rgb(182 255 31 / 0.8);
+  }
+  .column .ui-panel .ui-row:hover {
+    background: linear-gradient(90deg, rgb(37 230 255 / 0.24), transparent);
+  }
+  .station-row {
+    border: 1px solid #2f6f9b;
+    border-radius: 3px 16px 3px 16px;
+    background: linear-gradient(170deg, rgb(34 72 105 / 0.85), rgb(7 17 30 / 0.88) 60%);
+
+    &:hover { border-color: var(--y2-cyan); box-shadow: 0 0 16px rgb(37 230 255 / 0.4); background: linear-gradient(170deg, rgb(44 98 142 / 0.9), rgb(9 24 42 / 0.9) 60%); }
+    &.playing { border-color: var(--y2-lime); box-shadow: 0 0 18px rgb(182 255 31 / 0.4); }
+  }
+  .station-row .state {
+    font: 10px/1 var(--y2-future);
+  }
+  .logo,
+  .art {
+    border-radius: 3px 12px 3px 12px;
+    box-shadow: 0 0 0 1px #5d9cc2;
+  }
+  .column .ui-panel .art {
+    border-radius: 3px;
+  }
+
+  /* ------------------------------------------------ sound effect cards */
+  .sound-card {
+    border: 1px solid #2f6f9b;
+    border-radius: 3px 16px 3px 16px;
+    background: linear-gradient(165deg, rgb(38 80 116 / 0.9), rgb(7 17 30 / 0.92) 55%);
+    box-shadow: inset 0 1px 0 rgb(180 230 255 / 0.35);
+
+    &:hover { border-color: var(--y2-cyan); background: linear-gradient(165deg, rgb(50 112 160 / 0.95), rgb(9 24 42 / 0.95) 55%); }
+    &.selected,
+    &.selected:hover {
+      border-color: var(--y2-lime);
+      background: linear-gradient(165deg, rgb(98 148 24 / 0.75), rgb(9 24 42 / 0.95) 60%);
+      box-shadow: 0 0 16px rgb(182 255 31 / 0.5);
+    }
+    .title { font-size: 12.5px; }
+    .length { color: #a9d6ee; font: 8px/1 var(--y2-pixel); }
+  }
+
+  /* ------------------------------------------------ sound waves */
+  .ui-screen {
+    --wave-color: #25e6ff;
+    --wave-muted: #5c8dac;
+    --wave-bars: led;
+    background:
+      linear-gradient(rgb(37 230 255 / 0.1) 1px, transparent 1px) 0 0 / 100% 17px,
+      linear-gradient(90deg, rgb(37 230 255 / 0.1) 1px, transparent 1px) 0 0 / 34px 100%,
+      radial-gradient(ellipse at center, #062438, #01060c);
+  }
+  .ui-screen .caption {
+    width: fit-content;
+    max-width: calc(100% - 28px);
+    padding: 1px 8px;
+    background: rgb(1 8 15 / 0.8);
+    font-size: 11.5px;
+  }
+  .editor-card .ui-screen {
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px #2f6f9b;
+  }
+
+  /* ------------------------------------------------ the player: a metal console */
+  .player-bar {
+    position: relative;
+    z-index: 2;
+    gap: 34px;
+    padding: 16px 26px 10px;
+    border: none;
+    background: var(--y2-chrome-dark);
+    box-shadow: inset 0 1px 0 #d5e6f2, 0 -2px 0 #02070d, 0 -3px 12px rgb(37 230 255 / 0.6);
+
+    /* the bulge in the middle that the Play button sits in */
+    &::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      width: 320px;
+      height: 40px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: linear-gradient(180deg, #e9f3fa 0%, #8fa2b3 34%, #4c5e70 78%);
+      box-shadow: 0 -3px 12px rgb(37 230 255 / 0.5);
+    }
+    > * { position: relative; }
+
+    /* a little green LCD screen */
+    .now-playing {
+      height: 52px;
+      padding: 0 12px;
+      border: 2px solid #0a141d;
+      border-radius: 4px 16px 4px 16px;
+      background:
+        repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #7fa528, #a9d143);
+      box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.6), 0 1px 0 #b9cfdf;
+      color: #14230a;
+    }
+    .title,
+    .subtitle {
+      color: #14230a;
+      font-family: var(--y2-pixel);
+      font-weight: normal;
+    }
+    .title { font-size: 16px; line-height: 1.2; }
+    .subtitle { font-size: 8px; line-height: 1.6; }
+    .art { width: 38px; height: 38px; border-radius: 2px; box-shadow: 0 0 0 1px #14230a; }
+    .now-playing .heart,
+    .now-playing .heart:hover { margin-left: auto; color: #14230a; }
+
+    .icon {
+      border: 1px solid #0b1620;
+      background: radial-gradient(circle at 35% 22%, #ffffff, #b4c5d3 28%, #5d7285 62%, #1d2b38);
+      box-shadow: 0 0 0 2px rgb(8 16 24 / 0.6), 0 1px 0 2px rgb(205 225 240 / 0.5);
+      color: #07131e;
+
+      &:hover:not(:disabled) { background: radial-gradient(circle at 35% 22%, #ffffff, #bdf3ff 28%, #2fa9c9 62%, #0a3b4c); }
+      &:active:not(:disabled) { filter: brightness(0.75); }
+      &:disabled { opacity: 1; color: #6b8093; }
+    }
+    .icon.play {
+      width: 50px;
+      height: 50px;
+      margin: -14px 4px 0;
+      background: radial-gradient(circle at 36% 22%, #ffffff, #dcff8e 24%, #9be600 58%, #3b5c00);
+      box-shadow: 0 0 0 4px #101d29, 0 0 0 6px #b4c8d7, 0 0 22px rgb(182 255 31 / 0.75);
+      color: #142400;
+
+      svg { width: 24px; height: 24px; }
+      &:hover:not(:disabled) { background: radial-gradient(circle at 36% 22%, #ffffff, #eaffb9 30%, #b6ff1f 62%, #568500); }
+      &:disabled { background: radial-gradient(circle at 36% 22%, #ffffff, #b9cad8 26%, #62788b 60%, #202f3d); box-shadow: 0 0 0 4px #101d29, 0 0 0 6px #b4c8d7; color: #33475a; }
+    }
+    .icon.toggle { background: none; box-shadow: none; border-color: transparent; color: #b7cede; }
+    .icon.toggle.on { color: var(--y2-lime); filter: drop-shadow(0 0 5px var(--y2-lime)); }
+
+    .seek { height: 18px; }
+    .time { color: #dff5ff; font: 8px/1 var(--y2-pixel); }
+    .live-badge { font: 11px/1 var(--y2-future); letter-spacing: 0; color: #b7cede; }
+    .live-badge.on { color: var(--y2-lime); text-shadow: 0 0 10px var(--y2-lime); }
+
+    /* The volume is a rising wedge of little bars. */
+    .volume { color: #dff5ff; }
+    .volume input {
+      width: 120px;
+      height: 26px;
+
+      &::-webkit-slider-runnable-track {
+        height: 24px;
+        border-radius: 0;
+        clip-path: polygon(0 100%, 100% 10%, 100% 100%);
+        background:
+          repeating-linear-gradient(90deg, transparent 0 4px, #1a2733 4px 6px),
+          linear-gradient(90deg, var(--y2-cyan), var(--y2-lime)) 0 0 / var(--fill, 0%) 100% no-repeat,
+          #0a141d;
+        box-shadow: none;
+      }
+      /* (The handle is see-through: the lit-up bars already show where you are.) */
+      &::-webkit-slider-thumb { width: 10px; height: 24px; margin: 0; border: none; background: none; box-shadow: none; }
+    }
+  }
+
+  /* ------------------------------------------------ pop-up menus */
+  .ui-menu {
+    border: 1px solid var(--y2-cyan);
+    border-radius: 3px 14px 3px 14px;
+    background: linear-gradient(170deg, #1a3b57, #071321 60%);
+    box-shadow: 0 0 20px rgb(37 230 255 / 0.45), 0 14px 30px rgb(0 0 0 / 0.7);
+
+    button.flat { font-size: 12px; }
+    button.flat:hover:not(:disabled),
+    button.flat:focus-visible,
+    button.flat.open { background: linear-gradient(90deg, rgb(182 255 31 / 0.5), rgb(182 255 31 / 0.05)); outline: none; }
+    button.danger { color: #ff9b5e; }
+  }
+  .file-banner {
+    font-family: var(--y2-future);
+    font-size: 12px;
+    box-shadow: 0 0 24px var(--y2-lime);
+  }
+  .page .empty h2 {
+    color: #d9f6ff;
+    font: 18px/1.4 var(--y2-future);
+
+    &::before { display: none; }
+  }
+
+  /* ------------------------------------------------ scrollbars */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(2 8 15 / 0.8);
+    box-shadow: inset 0 0 0 1px rgb(60 120 165 / 0.4);
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid #02080f;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #dbe7f0, #7c90a1 48%, #3b4c5b 52%, #a5b8c6);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, #e9ffbb, #9be600 50%, #5c8e00 52%, #b6ff1f);
+  }
+  ::-webkit-scrollbar-corner {
+    background: none;
+  }
+
+  /* ------------------------------------------------ the theme cards in Settings */
+  .skin-card.selected {
+    border-color: var(--y2-lime);
+    box-shadow: 0 0 20px rgb(182 255 31 / 0.55);
+  }
+}
+
+/* =====================================================================
+   The pretend Flash intro (Splash.svelte)
+   ===================================================================== */
+#app[data-skin="y2k"] .y2-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: grid;
+  grid-template: 100% / 100%; /* one cell, exactly the size of the window */
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #0d3355 0%, #030b16 55%, #000000 100%);
+  cursor: pointer;
+  user-select: none;
+
+  > * { grid-area: 1 / 1; } /* stack everything in the middle */
+
+  /* rings growing outward, forever */
+  .y2-rings span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 320px;
+    height: 320px;
+    margin: -160px;
+    border: 2px solid var(--y2-cyan);
+    border-radius: 50%;
+    opacity: 0;
+    animation: y2-ring 2.4s ease-out infinite;
+
+    &:nth-child(2) { animation-delay: 0.8s; border-color: var(--y2-lime); }
+    &:nth-child(3) { animation-delay: 1.6s; border-style: dashed; }
+  }
+  .y2-splash-blob {
+    transform: scale(0.35);
+    opacity: 0.85;
+    transition: transform 0.9s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.6s;
+  }
+  &.title .y2-splash-blob,
+  &.leaving .y2-splash-blob {
+    transform: scale(1.15);
+  }
+
+  .y2-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.5em;
+    font: clamp(34px, 7.4vw, 92px) / 1.15 var(--y2-future);
+    /* (shadows go on the whole title: the letters themselves are see-through + gradient) */
+    filter: drop-shadow(0 3px 0 #02070d) drop-shadow(0 0 18px rgb(37 230 255 / 0.9));
+  }
+  .word { display: flex; }
+  .letter {
+    background: var(--y2-chrome-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+  }
+  &.title .letter,
+  &.leaving .letter {
+    animation: y2-letter 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) calc(var(--n) * 45ms) both;
+  }
+  .y2-tagline {
+    margin-top: min(400px, 52vh);
+    color: var(--y2-lime);
+    font: 16px/1 var(--y2-pixel);
+    opacity: 0;
+  }
+  &.title .y2-tagline,
+  &.leaving .y2-tagline {
+    animation: y2-appear 0.4s steps(4) 0.8s both;
+  }
+
+  /* a flash of light sweeping across as the title lands */
+  &::before,
+  &::after {
+    content: "";
+    grid-area: 1 / 1;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+  }
+  &::before {
+    width: 130vw;
+    height: 5px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffffff, rgb(130 220 255 / 0.7) 30%, transparent 70%);
+    box-shadow: 0 0 50px 8px rgb(110 210 255 / 0.5);
+  }
+  &::after {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, #ffffff 0%, rgb(150 225 255 / 0.65) 18%, transparent 62%);
+  }
+  &.title::before,
+  &.title::after { animation: y2-flare 1.5s ease-out 0.25s both; }
+
+  .y2-loading {
+    align-self: end;
+    width: min(420px, 70vw);
+    margin-bottom: 9vh;
+    color: var(--y2-cyan);
+    font: 16px/2 var(--y2-pixel);
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+  .bar {
+    height: 14px;
+    padding: 3px;
+    border: 1px solid var(--y2-cyan);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 8px, #030b16 8px 10px),
+      linear-gradient(90deg, #0090c9, var(--y2-lime)) 0 0 / var(--fill) 100% no-repeat;
+    background-clip: content-box;
+  }
+  &.title .y2-loading,
+  &.leaving .y2-loading { opacity: 0; }
+
+  .y2-skip {
+    place-self: end;
+    z-index: 2;
+    margin: 0 28px 24px;
+    padding: 8px 12px;
+    border: 1px solid #35627f;
+    border-radius: 0;
+    background: rgb(3 11 22 / 0.7);
+    color: #bfe4f8;
+    font: 16px/1 var(--y2-pixel);
+
+    &:hover { border-color: var(--y2-lime); color: var(--y2-lime); }
+  }
+
+  &.leaving {
+    animation: y2-leave 0.45s ease-in forwards;
+  }
+}
+
+@keyframes y2-ring {
+  0% { transform: scale(0.2); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+@keyframes y2-letter {
+  from { transform: translateX(90px) scale(2.6) skewX(-30deg); opacity: 0; filter: blur(8px); }
+  to { transform: none; opacity: 1; filter: none; }
+}
+@keyframes y2-flare {
+  0% { transform: translateX(-60vw) scale(0.4); opacity: 0; }
+  45% { transform: none; opacity: 1; }
+  100% { transform: translateX(45vw) scale(0.6); opacity: 0; }
+}
+@keyframes y2-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes y2-leave {
+  to { opacity: 0; transform: scale(1.5); filter: blur(10px) brightness(2); }
+}

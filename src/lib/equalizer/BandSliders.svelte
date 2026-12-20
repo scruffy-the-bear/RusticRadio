@@ -21,7 +21,7 @@
   const zone: Record<number, string> = { 64: "Bass", 1000: "Mids", 8000: "Treble" };
 </script>
 
-<div class="bands">
+<div class="bands ui-bands">
   <!-- The dB scale on the left -->
   <div class="scale" aria-hidden="true">
     <span>+{BAND_RANGE}</span><span>0</span><span>−{BAND_RANGE}</span>
@@ -37,6 +37,7 @@
         max={BAND_RANGE}
         step="0.5"
         {value}
+        style:--fill="{((value + BAND_RANGE) / (BAND_RANGE * 2)) * 100}%"
         oninput={(e) => onchange(i, Number(e.currentTarget.value))}
         ondblclick={() => onchange(i, 0)}
         aria-label="{label(hz)} hertz"

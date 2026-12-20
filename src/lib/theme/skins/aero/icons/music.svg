@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="body" cx="0.5" cy="0.92" r="0.95">
+      <stop offset="0" stop-color="#a8f0ff"/><stop offset="0.42" stop-color="#1a9be8"/><stop offset="1" stop-color="#074a94"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.96"/><stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop offset="0.3" stop-color="#00213d" stop-opacity="0.5"/><stop offset="1" stop-color="#00213d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="32" cy="59" rx="25" ry="4.500" fill="url(#shadow)"/>
+  <circle cx="32" cy="31" r="28" fill="url(#body)" stroke="#074a94" stroke-width="1.200"/>
+  <circle cx="32" cy="31" r="26.600" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.200"/>
+  <g transform="translate(0 1.500)" fill="#074a94" stroke="#074a94" opacity="0.65"><path stroke="none" d="M25 18.500l19-4.500v24.500a6 4.800 -15 1 1-4-4.500V22.200l-11 2.600V42.500a6 4.800 -15 1 1-4-4.500z"/></g>
+  <g fill="#fff" stroke="#fff"><path stroke="none" d="M25 18.500l19-4.500v24.500a6 4.800 -15 1 1-4-4.500V22.200l-11 2.600V42.500a6 4.800 -15 1 1-4-4.500z"/></g>
+  <path d="M32 5.200c-13.500 0-24 9.600-24.600 22.300C14.500 32.600 22.500 30.500 32 28.800s17.500-2.400 24.600-1.300C56 14.800 45.500 5.200 32 5.200z" fill="url(#shine)"/>
+</svg>

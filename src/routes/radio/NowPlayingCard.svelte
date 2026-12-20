@@ -18,7 +18,7 @@
   const live = $derived(radio.onAir && player.playing && !player.buffering && !player.error);
 </script>
 
-<section class="card">
+<section class="card ui-panel onair-card">
   {#if radio.current}
     <div class="logo">
       {#if radio.current.logoUrl}

@@ -19,7 +19,7 @@
   const outHint = $derived(lib.config.canDragOut ? ", or out of the window into another app" : "");
 </script>
 
-<div class="bar" class:idle={lib.selectedIds.size === 0}>
+<div class="bar ui-panel selection-bar" class:idle={lib.selectedIds.size === 0}>
   <div class="row">
     {#if lib.selectedIds.size === 0}
       <span class="hint">Click {noun}s to select them · drag them onto a tag on the left to tag them{outHint}</span>
@@ -28,17 +28,17 @@
       <span class="hint">· drag onto a tag to tag them{outHint}</span>
     {/if}
     <span class="spacer"></span>
-    <button class="link" onclick={() => lib.selectAllVisible()}>Select all ({lib.visibleTracks.length})</button>
+    <button class="link flat" onclick={() => lib.selectAllVisible()}>Select all ({lib.visibleTracks.length})</button>
     <!-- visibility (not #if) so the buttons next to it never jump around. -->
     <button
-      class="link"
+      class="link flat"
       style:visibility={lib.selectedIds.size ? "visible" : "hidden"}
       onclick={() => lib.removeSelection()}
       title="Remove from the app (files stay on your computer). Shortcut: Delete key"
     >
       Remove from app
     </button>
-    <button class="link" style:visibility={lib.selectedIds.size ? "visible" : "hidden"} onclick={() => lib.clearSelection()}>
+    <button class="link flat" style:visibility={lib.selectedIds.size ? "visible" : "hidden"} onclick={() => lib.clearSelection()}>
       Clear
     </button>
   </div>
@@ -47,12 +47,12 @@
        That way the list below never moves while you're clicking. -->
   <div class="tags">
     {#each lib.selectionTags as { tag, count } (tag.id)}
-      <span class="chip" title="{count} of {lib.selectedIds.size} selected {noun}s have this tag">
+      <span class="chip ui-chip" title="{count} of {lib.selectedIds.size} selected {noun}s have this tag">
         <span class="cat">{lib.categoriesById.get(tag.categoryId)?.name}:</span>
         {tag.name}
         <!-- Show "2/5" when only some of the selection has this tag -->
         {#if count < lib.selectedIds.size}<span class="partial">{count}/{lib.selectedIds.size}</span>{/if}
-        <button class="x" onclick={() => lib.untagSelection(tag.id)} aria-label="Remove {tag.name} from selected {noun}s">×</button>
+        <button class="x flat" onclick={() => lib.untagSelection(tag.id)} aria-label="Remove {tag.name} from selected {noun}s">×</button>
       </span>
     {:else}
       <span class="hint">{lib.selectedIds.size ? `No tags on these ${noun}s yet.` : ""}</span>

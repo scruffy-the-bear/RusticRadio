@@ -2,8 +2,9 @@
    app.css — styles shared by the WHOLE app
    =====================================================================
 
-   IMPORTANT: no colors are written directly in this file (or anywhere else).
+   IMPORTANT: no colors are written directly in this file (or in any page).
    Every color is a CSS variable like `var(--color-accent)`.
+   (The one exception: the themes in src/lib/theme/skins/ bring their own.)
 
    Those variables get their real values from the active theme preset.
    See src/lib/theme/ — the code there writes the variables onto the page

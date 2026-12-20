@@ -30,7 +30,7 @@
 {/if}
 
 {#if drag.draggingTracks}
-  <div class="drag-label" style:left="{drag.x + 14}px" style:top="{drag.y + 14}px">
+  <div class="drag-label ui-menu" style:left="{drag.x + 14}px" style:top="{drag.y + 14}px">
     ♫ {lib.count(drag.trackCount)}
     {#if hoverName}&nbsp;→ <strong>{hoverName}</strong>
     {:else if lib.config.canDragOut}<span class="out">&nbsp;· drag out of the window for other apps</span>{/if}

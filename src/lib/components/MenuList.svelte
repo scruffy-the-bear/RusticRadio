@@ -82,7 +82,7 @@
 
 <div
   bind:this={el}
-  class="menu"
+  class="menu ui-menu"
   role="menu"
   tabindex="-1"
   style:left="{left}px"
@@ -95,6 +95,7 @@
       <div class="separator" role="separator"></div>
     {:else}
       <button
+        class="flat"
         role="menuitem"
         class:danger={item.danger}
         class:open={openSub?.index === index}

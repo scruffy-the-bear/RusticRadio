@@ -51,9 +51,11 @@
     ctx.scale(ratio, ratio);
     ctx.clearRect(0, 0, w, h);
 
-    const styles = getComputedStyle(document.documentElement);
-    const accent = styles.getPropertyValue("--color-accent").trim();
-    const muted = styles.getPropertyValue("--color-text-muted").trim();
+    // Themes can pick their own colors for this box with --wave-color / --wave-muted.
+    const styles = getComputedStyle(canvas);
+    const read = (name: string) => styles.getPropertyValue(name).trim();
+    const accent = read("--wave-color") || read("--color-accent");
+    const muted = read("--wave-muted") || read("--color-text-muted");
 
     const originalSeconds = editor.original?.duration ?? 0;
     const editedSeconds = editor.edited?.duration ?? 0;

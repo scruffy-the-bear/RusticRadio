@@ -100,7 +100,7 @@
   </header>
 
   <!-- The sound card. It's also where you drop files (the whole window works, really). -->
-  <section class="card" class:drop-here={draggingFile}>
+  <section class="card ui-panel editor-card" class:drop-here={draggingFile}>
     {#if editor.original}
       <div class="card-top">
         <button class="play primary" onclick={() => editor.togglePlay()} aria-label={editor.playing ? "Stop" : "Preview"}>
@@ -127,9 +127,10 @@
             <input type="checkbox" bind:checked={editor.addToLibrary} /> Add to Sound Effects
           </label>
           <!-- 16 or 24-bit: two small buttons that act as one switch -->
-          <div class="bits" role="radiogroup" aria-label="WAV quality">
+          <div class="bits ui-segments" role="radiogroup" aria-label="WAV quality">
             {#each [16, 24] as const as bits (bits)}
               <button
+                class="flat"
                 role="radio"
                 aria-checked={editor.bitDepth === bits}
                 class:on={editor.bitDepth === bits}
@@ -149,7 +150,7 @@
         <button class="close" onclick={() => editor.close()} title="Close this sound (the file isn't changed)" aria-label="Close">×</button>
       </div>
 
-      <div class="wave">
+      <div class="wave ui-screen">
         <EditorWaveform />
       </div>
     {:else}
@@ -159,7 +160,7 @@
         {:else}
           <h2>Drag a sound file here</h2>
           <p class="muted">
-            Or <button class="link" onclick={() => editor.pickFile()}>choose one</button>, or right-click a sound on the
+            Or <button class="link flat" onclick={() => editor.pickFile()}>choose one</button>, or right-click a sound on the
             Sound Effects page and pick "Edit in SFX Editor". Your original file is never changed: edits are saved as a new
             file.
           </p>
@@ -175,11 +176,11 @@
 
   <div class="panels">
     <div class="column">
-      <section class="panel">
+      <section class="panel ui-panel">
         <h2>Bass &amp; treble</h2>
         <BandSliders bands={editor.settings.bands} onchange={(i, gain) => editor.setBand(i, gain)} />
       </section>
-      <section class="panel">
+      <section class="panel ui-panel">
         <h2>Shape</h2>
         <EffectSliders
           controls={SHAPE_CONTROLS}
@@ -193,7 +194,7 @@
         </label>
       </section>
     </div>
-    <section class="panel">
+    <section class="panel ui-panel">
       <h2>Effects</h2>
       <EffectSliders
         controls={EDITOR_EFFECT_CONTROLS}

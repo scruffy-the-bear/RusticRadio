@@ -52,7 +52,7 @@
 </script>
 
 <!-- tabindex="0" lets this box receive keyboard focus, so Ctrl+A works here. -->
-<div class="list" tabindex="0" role="grid" aria-label="Songs" onkeydown={onKeydown}>
+<div class="list ui-panel track-list" tabindex="0" role="grid" aria-label="Songs" onkeydown={onKeydown}>
   <div class="row head" role="row">
     <span class="heart-col" title="Favorite">♥</span><span>Title</span><span>Artist</span><span>Album</span><span>Tags</span><span class="time">Time</span>
   </div>
@@ -61,7 +61,7 @@
   {#each library.visibleTracks as track (track.id)}
     {@const favorite = library.isFavorite(track)}
     <div
-      class="row"
+      class="row ui-row"
       role="row"
       tabindex="-1"
       aria-selected={library.selectedIds.has(track.id)}
@@ -77,7 +77,7 @@
       <!-- The heart. stopPropagation stops the row from also reacting
            (selecting, starting a drag, or playing on double-click). -->
       <button
-        class="heart"
+        class="heart flat"
         class:on={favorite}
         aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
         aria-pressed={favorite}
@@ -95,7 +95,7 @@
       <span class="muted">{track.album ?? "—"}</span>
       <span class="tags">
         {#each extraTags(track.tagIds) as tag}
-          <span class="tag">{tag?.name}</span>
+          <span class="tag ui-chip">{tag?.name}</span>
         {/each}
       </span>
       <span class="time muted">{formatTime(track.duration)}</span>

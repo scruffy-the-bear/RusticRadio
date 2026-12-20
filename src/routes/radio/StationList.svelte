@@ -36,7 +36,7 @@
   <header>
     {#if radio.results}
       <h2>Results for “{radio.resultsFor}” <span class="count">{radio.results.length}</span></h2>
-      <button class="link" onclick={() => radio.clearSearch()}>← Back to saved stations</button>
+      <button class="link flat" onclick={() => radio.clearSearch()}>← Back to saved stations</button>
     {:else}
       <h2>Saved stations <span class="count">{radio.stations.length || ""}</span></h2>
     {/if}
@@ -47,7 +47,7 @@
       {#each radio.results as result (result.stationId)}
         {@const playing = isPlaying(result.stationId)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div class="row" class:playing role="button" tabindex="0" onclick={() => radio.playResult(result)} oncontextmenu={(e) => resultMenu(e, result)}>
+        <div class="row ui-row station-row" class:playing role="button" tabindex="0" onclick={() => radio.playResult(result)} oncontextmenu={(e) => resultMenu(e, result)}>
           <div class="logo">{#if result.logoUrl}<img src={result.logoUrl} alt="" loading="lazy" />{:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM7 9l10-5M8 13.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM13 13h4M13 16h4" /></svg>{/if}</div>
           <div class="text">
             <div class="name">{result.name}</div>
@@ -73,7 +73,7 @@
       {#each radio.stations as station (station.id)}
         {@const playing = isPlaying(station.stationId, station.identity)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div class="row" class:playing role="button" tabindex="0" onclick={() => radio.playSaved(station)} oncontextmenu={(e) => savedMenu(e, station)}>
+        <div class="row ui-row station-row" class:playing role="button" tabindex="0" onclick={() => radio.playSaved(station)} oncontextmenu={(e) => savedMenu(e, station)}>
           <div class="logo">{#if station.logoUrl}<img src={station.logoUrl} alt="" loading="lazy" />{:else}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM7 9l10-5M8 13.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM13 13h4M13 16h4" /></svg>{/if}</div>
           <div class="text">
             <div class="name">{station.name}</div>
@@ -81,7 +81,7 @@
           </div>
           <span class="state">{playing ? "● Playing" : "Play"}</span>
           <button
-            class="remove"
+            class="remove flat"
             title="Remove from saved stations"
             aria-label="Remove {station.name}"
             onclick={(e) => {

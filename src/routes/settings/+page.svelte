@@ -3,7 +3,8 @@
 
   The page itself only lays things out. Each section is its own component
   file in this same folder, so each one stays short and easy to read:
-    * ThemeSection.svelte   – Light / Dark / Custom + the color editor
+    * ThemeSection.svelte   – the theme cards, colors + the color editor
+    * SkinPreview.svelte    – the tiny picture on each theme card
     * StartupSection.svelte – "run when my PC starts"
 
   (SvelteKit only treats files starting with "+" as pages, so other

@@ -85,14 +85,14 @@
 </script>
 
 <!-- tabindex="0" lets this box receive keyboard focus, so Ctrl+A and Space work here. -->
-<div class="grid" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Sound effects" onkeydown={onKeydown}>
+<div class="grid ui-panel sound-grid" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Sound effects" onkeydown={onKeydown}>
   <!-- The (track.id) part is a "key": it helps Svelte reuse cards efficiently when the list changes. -->
   {#each lib.visibleTracks as track (track.id)}
     {@const favorite = lib.isFavorite(track)}
     {@const playing = isPlaying(track)}
     {@const tags = cardTags(track.tagIds)}
     <div
-      class="card"
+      class="card sound-card"
       role="option"
       tabindex="-1"
       aria-selected={lib.selectedIds.has(track.id)}
@@ -109,7 +109,7 @@
         <!-- stopPropagation stops the card from also reacting
              (selecting, starting a drag, or playing on double-click). -->
         <button
-          class="play"
+          class="play ui-orb flat"
           class:on={playing}
           aria-label={playing ? "Stop" : "Preview"}
           onpointerdown={(e) => e.stopPropagation()}
@@ -123,7 +123,7 @@
         </button>
         <span class="length">{length(track.duration)}</span>
         <button
-          class="heart"
+          class="heart flat"
           class:on={favorite}
           aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
           aria-pressed={favorite}
@@ -144,9 +144,9 @@
            Hover to see all of them with their categories. -->
       <span class="tags" title={tags.map((t) => lib.tagLabel(t)).join("\n")}>
         {#each tags.slice(0, MAX_CHIPS) as tag (tag.id)}
-          <span class="tag">{tag.name}</span>
+          <span class="tag ui-chip">{tag.name}</span>
         {/each}
-        {#if tags.length > MAX_CHIPS}<span class="tag more">+{tags.length - MAX_CHIPS}</span>{/if}
+        {#if tags.length > MAX_CHIPS}<span class="tag more ui-chip">+{tags.length - MAX_CHIPS}</span>{/if}
       </span>
     </div>
   {:else}

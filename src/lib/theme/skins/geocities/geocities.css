@@ -1,0 +1,841 @@
+/* =====================================================================
+   geocities.css — the "Early Web" skin (1990–1999)
+   =====================================================================
+
+   Somebody's first homepage: tables with chunky borders, a loud repeating
+   tile on every page, Times New Roman and Comic Sans, grey Windows-style
+   buttons and lots of blinking GIFs.
+
+   HOW IT'S WRITTEN
+   Everything sits inside  #app[data-skin="geocities"] { ... }  so it only
+   works while this skin is on. Rules inside those brackets are "nested":
+   `.sidebar { }` in there means "a .sidebar inside the skinned app".
+   `&` means "the thing we're inside of", so `&:hover` is "...when hovered".
+
+   "outset" and "inset" borders do most of the work here. They're the
+   browser's own 3D borders: outset looks raised, inset looks pressed in.
+*/
+#app[data-skin="geocities"] {
+  /* The moving GIFs. (Frozen copies take over at the bottom of this file
+     when moving decorations are switched off.) */
+  --gif-stars: url("./gifs/stars.gif");
+  --gif-fire: url("./gifs/fire.gif");
+  --gif-rainbow: url("./gifs/rainbow.gif");
+  --gif-new: url("./gifs/new.gif");
+  --gif-icon-music: url("./gifs/icon-music.gif");
+  --gif-icon-radio: url("./gifs/icon-radio.gif");
+  --gif-icon-equalizer: url("./gifs/icon-equalizer.gif");
+  --gif-icon-sfx: url("./gifs/icon-sfx.gif");
+  --gif-icon-sfx-editor: url("./gifs/icon-sfx-editor.gif");
+  --gif-icon-settings: url("./gifs/icon-settings.gif");
+
+  --radius: 0px; /* nothing was round in 1996 */
+  --gc-grey: #c0c0c0;
+  --gc-bevel: 2px outset #f2f2f2;
+  --gc-serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --gc-comic: "Comic Sans MS", "Comic Neue", "Comic Relief", cursive;
+  --gc-system: "MS Sans Serif", Tahoma, Geneva, Arial, sans-serif;
+  /* black outline around letters, for text straight on top of a busy tile */
+  --gc-outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000;
+
+  font-family: var(--gc-serif);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: none;
+
+  img {
+    image-rendering: pixelated; /* big crisp pixels when a GIF is enlarged */
+  }
+
+  /* ------------------------------------------------ the page's layout:
+       ┌──────────────────────────────┐
+       │ banner with WordArt          │
+       │ marquee                      │
+       ├────────┬─────────────────────┤
+       │ menu   │ page                │
+       ├────────┴─────────────────────┤
+       │ CD player                    │
+       └──────────────────────────────┘ */
+  .app {
+    grid-template-columns: 196px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: #000022 var(--gif-stars);
+  }
+  .sidebar {
+    grid-area: 3 / 1;
+  }
+  .page {
+    grid-area: 3 / 2;
+  }
+  .player-bar {
+    grid-row: 4;
+  }
+
+  /* ------------------------------------------------ banner + marquee */
+  .gc-banner {
+    grid-area: 1 / 1 / auto / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    height: 76px;
+    /* a wall of fire along the bottom */
+    background: var(--gif-fire) repeat-x left bottom;
+  }
+  .gc-boombox {
+    width: 80px;
+    height: 65px;
+  }
+  .gc-globe {
+    width: 56px;
+    height: 56px;
+  }
+  .gc-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .gc-stars {
+    font: bold 26px var(--gc-comic);
+    color: #00ffff;
+    animation: gc-colors 2.4s steps(1) infinite;
+  }
+  .gc-wordart {
+    position: relative;
+    z-index: 0;
+    font: 46px/1.1 Impact, "Arial Black", sans-serif;
+    letter-spacing: 0.04em;
+    transform: perspective(260px) rotateX(16deg) skewX(-8deg);
+    /* The 3D side of the letters: the word in dark blue, shadowed many times. */
+    color: #000088;
+    text-shadow: 1px 1px 0 #0000aa, 2px 2px 0 #0000aa, 3px 3px 0 #000088, 4px 4px 0 #000066, 5px 5px 0 #000044, -1px -1px 0 #ffffff;
+  }
+  /* The front: the same word on top, filled with yellow-to-red. */
+  .gc-wordart::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    text-shadow: none;
+    background: linear-gradient(#ffff00 22%, #ff9900 50%, #ff0000 78%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* A short window: a smaller banner */
+  @media (max-height: 640px) {
+    .gc-banner { height: 48px; }
+    .gc-boombox { width: 56px; height: 45px; }
+    .gc-globe { width: 40px; height: 40px; }
+    .gc-wordart { font-size: 30px; }
+  }
+
+  .gc-marquee {
+    grid-area: 2 / 1 / auto / -1;
+    height: 25px;
+    overflow: hidden;
+    border: 2px inset #8888ff;
+    background: #0000aa;
+    color: #ffff00;
+    font: bold 14px/21px "Courier New", Courier, monospace;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------ the menu: a table of links */
+  .sidebar {
+    gap: 0;
+    padding: 12px 10px;
+    background: none;
+    border: none;
+    overflow: hidden;
+  }
+  .brand,
+  .sidebar .spacer {
+    display: none; /* the banner already says the name; Settings joins the others */
+  }
+  .section-heading {
+    padding: 2px 8px;
+    border: var(--gc-bevel);
+    border-color: #6666ff #000066 #000066 #6666ff;
+    background: #0000cc;
+    color: #ffff00;
+    font: bold 15px var(--gc-comic);
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 6px;
+    border: var(--gc-bevel);
+    background: var(--gc-grey);
+    color: #0000ee;
+    font-size: 17px;
+    text-decoration: underline;
+    transition: none;
+
+    &::before {
+      content: "";
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--gc-icon) center / contain no-repeat;
+      image-rendering: pixelated;
+    }
+    &:hover {
+      background: #ffffff;
+      color: #ff0000;
+    }
+    &.active {
+      border-style: inset;
+      background: #ffff66;
+      color: #551a8b; /* the purple of links you've already clicked */
+      font-weight: bold;
+    }
+    &[href="/music"] { --gc-icon: var(--gif-icon-music); }
+    &[href="/radio"] { --gc-icon: var(--gif-icon-radio); }
+    &[href="/equalizer"] { --gc-icon: var(--gif-icon-equalizer); }
+    &[href="/sfx"] { --gc-icon: var(--gif-icon-sfx); }
+    &[href="/sfx-editor"] { --gc-icon: var(--gif-icon-sfx-editor); }
+    &[href="/settings"] { --gc-icon: var(--gif-icon-settings); }
+    &[href="/sfx-editor"]::after {
+      content: var(--gif-new);
+      margin-left: auto;
+      line-height: 0;
+    }
+  }
+
+  /* Counter, badges and the "under construction" sign, below the menu */
+  .gc-extras {
+    grid-area: 3 / 1;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 12px;
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+  }
+  .gc-construction {
+    width: 132px;
+  }
+  .gc-digits {
+    display: flex;
+    justify-content: center;
+    margin-top: 3px;
+
+    span {
+      width: 18px;
+      border: 2px inset #999;
+      background: #000;
+      color: #ff3300;
+      font: bold 18px/22px "Courier New", Courier, monospace;
+    }
+  }
+  .gc-badges {
+    display: grid;
+    grid-template-columns: 88px 88px;
+    gap: 4px;
+
+    img { display: block; }
+  }
+  /* Not enough height for all that? The menu is more important. */
+  @media (max-height: 740px) {
+    .gc-construction, .gc-badges { display: none; }
+  }
+  @media (max-height: 640px) {
+    .gc-extras { display: none; }
+  }
+
+  /* ------------------------------------------------ the page: every one has its own tile */
+  .page {
+    margin: 10px 10px 10px 0;
+    padding: 16px 20px;
+    border: 5px outset #dddddd;
+    background: #00b3b3 var(--gc-tile);
+  }
+  .app[data-page="music"] { --gc-tile: url("./gifs/tile-music.gif"); }
+  .app[data-page="radio"] { --gc-tile: url("./gifs/tile-radio.gif"); }
+  .app[data-page="equalizer"] { --gc-tile: url("./gifs/tile-equalizer.gif"); }
+  .app[data-page="sfx"] { --gc-tile: url("./gifs/tile-sfx.gif"); }
+  .app[data-page="sfx-editor"] { --gc-tile: url("./gifs/tile-sfx-editor.gif"); }
+  .app[data-page="settings"] { --gc-tile: url("./gifs/tile-settings.gif"); }
+
+  .page-title {
+    display: inline-block;
+    margin: 0 0 6px;
+    padding-bottom: 10px;
+    background: var(--gif-rainbow) repeat-x left bottom;
+    color: #ffff33;
+    font: bold 34px/1.15 var(--gc-comic);
+    letter-spacing: 0;
+    text-shadow: var(--gc-outline), 4px 4px 0 #ff00cc;
+  }
+  @media (max-height: 640px) {
+    .page-title { margin-bottom: 2px; padding-bottom: 7px; font-size: 25px; }
+  }
+  /* Explanations get a pale box, so you can read them on top of the tile. */
+  .page-subtitle,
+  .page .top .subtitle,
+  .page .top .count,
+  .radio-page > .subtitle {
+    width: fit-content;
+    padding: 1px 8px;
+    border: 1px solid #000000;
+    background: #ffffcc;
+    color: #000000;
+    font-size: 16px;
+  }
+  .page-subtitle {
+    margin-bottom: 18px;
+  }
+  .busy {
+    color: #cc0000;
+  }
+  /* Headings and messages that sit straight on the tile */
+  .page .column > header h2,
+  .radio-page > .status,
+  .page .actions > .status {
+    color: #ffffff;
+    font-family: var(--gc-comic);
+    font-weight: bold;
+    text-shadow: var(--gc-outline);
+  }
+  .page .actions > .status strong {
+    color: #ffff33;
+  }
+  .page .column > header .count {
+    color: #ffff33;
+  }
+  .page .column > header .link,
+  .page .actions > .link {
+    padding: 0 6px;
+    border: 1px solid #000;
+    background: #ffffcc;
+  }
+
+  /* ------------------------------------------------ boxes = tables with a border */
+  .ui-panel {
+    border: 4px outset #ffcc66;
+    border-radius: 0;
+    background: #ffffcc;
+  }
+  .ui-panel h2 {
+    margin: -2px -6px 12px;
+    padding: 2px 10px;
+    background: #000080;
+    color: #ffff66;
+    font: bold 18px var(--gc-comic);
+  }
+  .onair-card {
+    min-height: 177px; /* same height with or without a station */
+  }
+  .onair-card h2,
+  .editor-card .empty h2 {
+    margin: 2px 0 4px;
+    padding: 0;
+    background: none;
+    color: #cc0000;
+    font-size: 24px;
+  }
+
+  /* ------------------------------------------------ buttons */
+  button:not(.flat) {
+    border: var(--gc-bevel);
+    border-radius: 0;
+    background: var(--gc-grey);
+    color: #000000;
+    font-family: var(--gc-system);
+    font-size: 14px;
+    transition: none;
+
+    &:active:not(:disabled) {
+      border-style: inset;
+      padding: 9px 13px 7px 15px; /* the words move with the button */
+    }
+    &:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: -5px;
+    }
+    &.primary {
+      border-color: #ff99cc;
+      background: #cc0066;
+      color: #ffff66;
+      font-weight: bold;
+    }
+    &.primary:hover:not(:disabled) {
+      background: #ff0080;
+    }
+    &:disabled {
+      opacity: 1;
+      color: #808080;
+      text-shadow: 1px 1px 0 #ffffff; /* how Windows 95 greyed things out */
+    }
+    &.primary:disabled {
+      background: #d9a3bd;
+      text-shadow: none;
+      color: #7a4a60;
+    }
+  }
+  .link {
+    color: #0000ee;
+    text-decoration: underline;
+
+    &:hover { color: #ff0000; }
+  }
+  .ui-orb {
+    border: var(--gc-bevel);
+    border-radius: 0;
+    background: var(--gc-grey);
+    color: #000000;
+
+    &:hover,
+    &.on {
+      border-style: inset;
+      border-color: #f2f2f2;
+      background: #ffff66;
+      color: #000000;
+    }
+  }
+
+  /* preset buttons: a candy-colored row of table cells */
+  button.ui-pill {
+    border: 3px outset #ffffff;
+    border-radius: 0;
+    padding: 4px 12px;
+    background: #ff99cc;
+    font: bold 14px var(--gc-comic);
+
+    &:nth-child(5n + 2) { background: #99ccff; }
+    &:nth-child(5n + 3) { background: #99ff99; }
+    &:nth-child(5n + 4) { background: #ffcc66; }
+    &:nth-child(5n + 5) { background: #cc99ff; }
+    &:active:not(:disabled) { padding: 5px 11px 3px 13px; }
+    &.active,
+    &.active:hover {
+      border-style: inset;
+      border-color: #ffffff;
+      background: #ffff00;
+      color: #cc0000;
+    }
+  }
+
+  /* ------------------------------------------------ text boxes & ticks */
+  input[type="text"] {
+    border: 2px inset #cccccc;
+    border-radius: 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+  }
+  input[type="text"]:focus {
+    outline: 1px dotted #000;
+  }
+  input[type="checkbox"] {
+    accent-color: #000080;
+  }
+
+  /* ------------------------------------------------ sliders, Windows 95 style */
+  input[type="range"] {
+    appearance: none;
+    height: 22px;
+    background: transparent;
+
+    &::-webkit-slider-runnable-track {
+      height: 5px;
+      border: 1px inset #ffffff;
+      background: #000000;
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 12px;
+      height: 20px;
+      margin-top: -9px;
+      border: var(--gc-bevel);
+      background: var(--gc-grey);
+    }
+  }
+  .ui-bands input[type="range"] {
+    width: 28px;
+    height: 190px;
+
+    &::-webkit-slider-runnable-track {
+      width: 5px;
+      height: 100%;
+      margin: 0 auto;
+    }
+    &::-webkit-slider-thumb {
+      width: 24px;
+      height: 12px;
+      margin: 0 0 0 -11px;
+    }
+  }
+
+  /* ------------------------------------------------ on/off switches */
+  .ui-switch {
+    border: 2px inset #ffffff;
+    border-radius: 0;
+    background: #999999;
+
+    .knob {
+      top: 1px;
+      left: 1px;
+      border: var(--gc-bevel);
+      border-radius: 0;
+      background: var(--gc-grey);
+      transition: none;
+    }
+  }
+  .ui-switch.on,
+  .switch input:checked + .ui-switch {
+    border-color: #ffffff;
+    background: #00cc00;
+
+    .knob { background: var(--gc-grey); }
+  }
+  .switch-label {
+    color: #ffffff;
+    font: bold 18px var(--gc-comic);
+    text-shadow: var(--gc-outline);
+  }
+
+  .ui-segments {
+    border: 2px outset #ffffff;
+    border-radius: 0;
+
+    button { background: var(--gc-grey); color: #000; font-family: var(--gc-system); }
+    button.on { background: #000080; color: #ffffff; }
+  }
+
+  /* ------------------------------------------------ tags: little labels */
+  .ui-chip {
+    border: 1px solid #000000;
+    border-radius: 0;
+    background: #ffffff;
+    color: #000000;
+  }
+  .ui-chip .x {
+    border-radius: 0;
+  }
+  .sound-card .ui-chip,
+  .track-list .ui-chip {
+    background: #99ffff;
+
+    &:nth-child(3n + 2) { background: #ffccff; }
+    &:nth-child(3n + 3) { background: #ccff99; }
+  }
+
+  /* ------------------------------------------------ the tag panel */
+  .tag-panel {
+    scrollbar-gutter: stable;
+
+    .category {
+      margin: 6px 0 2px;
+      padding: 1px 6px;
+      border-radius: 0;
+      background: #000080;
+      color: #ffff66;
+      font: bold 15px var(--gc-comic);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .category .n {
+      color: #ffffff;
+    }
+    .tag,
+    .favorites {
+      border-left: none;
+      border-radius: 0;
+      color: #0000ee;
+      font-size: 16px;
+    }
+    .tag .name,
+    .favorites .name {
+      text-decoration: underline;
+    }
+    .tag:hover,
+    .favorites:hover {
+      background: #ccffff;
+      color: #ff0000;
+    }
+    .tag.active,
+    .favorites.active {
+      background: #ffff00;
+      color: #551a8b;
+    }
+  }
+
+  /* ------------------------------------------------ lists: tables with cells */
+  .track-list {
+    .row {
+      gap: 2px;
+      height: 32px;
+      padding: 1px 2px;
+      border: none;
+      background: #ffffff;
+      font-size: 15px;
+
+      > * {
+        height: 29px;
+        padding: 0 6px;
+        border: 1px inset #cccccc;
+        line-height: 27px;
+      }
+    }
+    .row:nth-child(odd) { background: #ccffcc; }
+    .row > .heart { padding: 0; }
+    .row > .tags { display: flex; align-items: center; }
+    .row.head {
+      background: #008080;
+      color: #ffffff;
+      font: bold 15px var(--gc-comic);
+      letter-spacing: 0;
+      text-transform: none;
+
+      > * { border: 2px outset #66cccc; line-height: 24px; }
+      > .heart-col { padding: 0; }
+    }
+    .muted { color: #000066; }
+    .row:not(.head):hover { background: #ffffaa; }
+    .row.selected,
+    .row.selected:hover {
+      background: #000080;
+      box-shadow: none;
+      color: #ffffff;
+    }
+    .row.selected .muted { color: #ffffff; }
+    .row.selected .title,
+    .row.playing.selected .title { color: #ffff00; }
+    .row.selected .heart { color: #ff99cc; }
+  }
+  .row.playing .title::before {
+    content: var(--gif-icon-equalizer);
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+    vertical-align: middle;
+    line-height: 0;
+  }
+  .heart {
+    border-radius: 0;
+  }
+
+  .station-row {
+    border: 3px outset #ffcc66;
+    background: #ffffcc;
+
+    &:hover { background: #ccffff; }
+    &.playing {
+      border: 3px inset #ff66cc;
+      background: #ffff66;
+    }
+    .name {
+      color: #0000ee;
+      font-size: 17px;
+      text-decoration: underline;
+    }
+  }
+  .column .list.ui-panel .ui-row {
+    border-bottom: 2px groove #ffffff;
+
+    &:nth-child(even) { background: #ccffcc; }
+    &:hover { background: #ffffaa; }
+  }
+  .logo,
+  .art {
+    border-radius: 0;
+    border: 1px solid #000000;
+  }
+
+  /* ------------------------------------------------ sound effect cards */
+  .sound-grid {
+    background: #99ccff;
+  }
+  .sound-card {
+    border: 4px outset #ffff99;
+    border-radius: 0;
+    background: #ffffff;
+    transition: none;
+
+    .title { font-family: var(--gc-comic); }
+    &:hover { background: #ffffaa; }
+    &.selected,
+    &.selected:hover {
+      border: 4px dashed #ff0000;
+      background: #ffff66;
+      box-shadow: none;
+    }
+  }
+
+  /* ------------------------------------------------ green-on-black sound waves */
+  .ui-screen {
+    --wave-color: #00ff00;
+    --wave-muted: #00aa66;
+    --wave-glow: 0;
+    --wave-bars: led;
+    border: 4px inset #cccccc;
+    background: #000000;
+  }
+  .ui-screen .caption,
+  .ui-screen .caption strong {
+    color: #00ff00;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .ui-screen .caption {
+    width: fit-content;
+    max-width: calc(100% - 28px);
+    padding: 0 6px;
+    background: #000000;
+  }
+
+  /* ------------------------------------------------ the CD player at the bottom */
+  .player-bar {
+    padding: 8px 14px;
+    border: 3px outset #ffffff;
+    background: var(--gc-grey);
+    font-family: var(--gc-system);
+
+    .now-playing {
+      height: 54px; /* always the same, with or without a picture */
+      padding: 0 8px;
+      border: 2px inset #ffffff;
+      background: #000000;
+      font-family: "Courier New", Courier, monospace;
+    }
+    .title { color: #00ff00; }
+    .subtitle { color: #00cc66; }
+    .now-playing .heart { color: #ff66cc; }
+    .buttons { gap: 3px; }
+    .icon,
+    .icon.play {
+      width: 40px;
+      height: 28px;
+      border: var(--gc-bevel);
+      border-radius: 0;
+      background: var(--gc-grey);
+      color: #000000;
+
+      &:hover:not(:disabled) { background: #dddddd; }
+      &:active:not(:disabled) { border-style: inset; }
+    }
+    .icon.play { width: 60px; color: #008000; }
+    .icon:disabled { opacity: 1; color: #808080; }
+    .icon.toggle.on { border-style: inset; background: #ffff66; color: #cc0000; }
+    .time {
+      padding: 0 4px;
+      border: 1px inset #ffffff;
+      background: #000000;
+      color: #00ff00;
+      font: 14px "Courier New", Courier, monospace;
+    }
+    .seek { height: 24px; }
+    .live-badge.on { color: #cc0000; }
+    .live-badge.on .dot { animation: gc-blink 1.2s steps(1) infinite; }
+    .volume { color: #000000; }
+  }
+
+  /* ------------------------------------------------ pop-up menus */
+  .ui-menu {
+    border: var(--gc-bevel);
+    border-radius: 0;
+    background: var(--gc-grey);
+    box-shadow: 3px 3px 0 rgb(0 0 0 / 0.5);
+    color: #000000;
+    font-family: var(--gc-system);
+
+    button.flat { border-radius: 0; color: #000000; }
+    button.flat:hover:not(:disabled),
+    button.flat:focus-visible,
+    button.flat.open { background: #000080; color: #ffffff; }
+    button.flat:is(:hover, :focus-visible, .open) :is(.hint, .arrow) { color: #ffffff; }
+    button.danger { color: #cc0000; }
+    .hint, .arrow, .muted { color: #444444; }
+    .separator { height: 2px; background: none; border-top: 1px solid #808080; border-bottom: 1px solid #ffffff; }
+    .folder:hover { background: #ffffaa; border-radius: 0; }
+  }
+  .file-banner {
+    border: 4px outset #ffff00;
+    border-radius: 0;
+    font: bold 18px var(--gc-comic);
+  }
+
+  /* "Nothing here yet" boxes */
+  .page .empty:not(.ui-panel .empty) {
+    border: 4px outset #ffcc66;
+    border-radius: 0;
+    background: #ffffcc;
+
+    h2 { margin-top: 0; font-family: var(--gc-comic); color: #cc0000; }
+    p { color: #000000; }
+  }
+
+  /* ------------------------------------------------ chunky grey scrollbars */
+  ::-webkit-scrollbar {
+    width: 17px;
+    height: 17px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: #e0e0e0;
+  }
+  ::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-button:single-button {
+    border: var(--gc-bevel);
+    background: var(--gc-grey) center no-repeat;
+  }
+  ::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4h7L3.500 0z'/%3E%3C/svg%3E");
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.500 4z'/%3E%3C/svg%3E");
+  }
+
+  /* ------------------------------------------------ the theme cards in Settings */
+  .skin-card {
+    border: 4px outset #ffff99;
+    background: #ffffff;
+
+    &.selected { border: 4px dashed #ff0000; box-shadow: none; background: #ffff66; }
+  }
+}
+
+/* ------------------------------------------------ blinking */
+@keyframes gc-blink {
+  50% { opacity: 0; }
+}
+@keyframes gc-colors {
+  0% { color: #00ffff; }
+  25% { color: #ffff00; }
+  50% { color: #ff66ff; }
+  75% { color: #66ff66; }
+}
+
+/* Moving decorations switched off (in Settings, or by your computer). */
+#app[data-skin="geocities"][data-motion="off"] {
+  --gif-stars: url("./gifs/still/stars.gif");
+  --gif-fire: url("./gifs/still/fire.gif");
+  --gif-rainbow: url("./gifs/still/rainbow.gif");
+  --gif-new: url("./gifs/still/new.gif");
+  --gif-icon-music: url("./gifs/still/icon-music.gif");
+  --gif-icon-radio: url("./gifs/still/icon-radio.gif");
+  --gif-icon-equalizer: url("./gifs/still/icon-equalizer.gif");
+  --gif-icon-sfx: url("./gifs/still/icon-sfx.gif");
+  --gif-icon-sfx-editor: url("./gifs/still/icon-sfx-editor.gif");
+  --gif-icon-settings: url("./gifs/still/icon-settings.gif");
+
+  * {
+    animation: none !important;
+  }
+}

@@ -2,6 +2,9 @@
 //  builtInPresets.ts — the Dark and Light themes that ship with the app
 // =====================================================================
 //
+// They're color presets for the Default skin (the other skins have their own
+// colors, see skins/skins.ts).
+//
 // These work exactly like presets you make yourself. The only difference
 // is `builtIn: true`, which stops them from being edited or deleted.
 // (Making a new custom preset while Dark or Light is active starts you

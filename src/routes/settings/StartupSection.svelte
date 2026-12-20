@@ -38,7 +38,7 @@
   }
 </script>
 
-<section class="card">
+<section class="card ui-panel">
   <div class="row">
     <div>
       <h2>Run on startup</h2>
@@ -52,7 +52,7 @@
     <!-- A button that looks like an on/off switch. `role="switch"` and
          `aria-checked` tell screen readers what it is. -->
     <button
-      class="switch"
+      class="switch ui-switch flat"
       class:on={enabled}
       role="switch"
       aria-checked={enabled}

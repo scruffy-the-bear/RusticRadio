@@ -1,16 +1,25 @@
 // =====================================================================
-//  applyTheme.ts — paints a set of colors onto the app
+//  applyTheme.ts — paints a theme onto the app
 // =====================================================================
 //
-// Every style in the app uses CSS variables like `var(--color-accent)`.
-// This function sets those variables on the page's root <html> element.
-// The browser then instantly redraws everything that uses them,
-// so the whole app changes color at once.
+// Two things happen here:
+//
+//  1. COLORS. Every style in the app uses CSS variables like
+//     `var(--color-accent)`. We set those variables on the page's root
+//     <html> element, and the browser instantly redraws everything.
+//
+//  2. THE SKIN. We write its name on <html>, like  data-skin="aero".
+//     All the rules in that skin's stylesheet only work while that's there,
+//     so changing this one word swaps the whole look of the app.
 
 import { COLOR_TOKENS, type ThemeColors } from "./colorTokens";
+import type { SkinId } from "./skins/skins";
 
-export function applyColorsToPage(colors: ThemeColors): void {
+export function applyThemeToPage(skin: SkinId, colors: ThemeColors, motion: boolean): void {
   const root = document.documentElement; // the <html> element
+
+  root.dataset.skin = skin; // becomes the attribute data-skin="..."
+  root.dataset.motion = motion ? "on" : "off"; // skins stop their animations when this is "off"
 
   for (const token of COLOR_TOKENS) {
     // e.g. sets  --color-accent: #c8102e
